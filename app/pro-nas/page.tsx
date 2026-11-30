@@ -1,7 +1,14 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { PlaceholderImage } from "@/components/PlaceholderImage";
 import styles from "./about.module.css";
+
+export const metadata: Metadata = {
+  title: "Про ViraMebel | Виготовлення меблів на замовлення в Одесі",
+  description:
+    "Дізнайтеся більше про підхід ViraMebel до проєктування, виготовлення та монтажу меблів на замовлення.",
+};
 
 export default function AboutPage() {
   return (

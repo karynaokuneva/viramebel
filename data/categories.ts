@@ -31,3 +31,11 @@ export const categories: Category[] = [
   { id: "cat-closet", slug: "garderobni", title: "Гардеробні" },
   { id: "cat-hall", slug: "pryhozhi", title: "Передпокої" },
 ];
+
+export function getCategoryBySlug(slug: string) {
+  return categories.find((category) => category.slug === slug);
+}
+
+export function getSubcategoryBySlug(categorySlug: string, subSlug: string) {
+  return getCategoryBySlug(categorySlug)?.sub?.find((subcategory) => subcategory.slug === subSlug);
+}

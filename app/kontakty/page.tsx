@@ -1,7 +1,14 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import styles from "./contacts.module.css";
 import { LeadForm } from "@/components/LeadForm";
+
+export const metadata: Metadata = {
+  title: "Контакти ViraMebel | Меблі на замовлення в Одесі",
+  description:
+    "Зв’яжіться з ViraMebel, щоб обговорити меблі на замовлення, замір, матеріали та попередній розрахунок.",
+};
 
 export default function ContactsPage() {
   return (

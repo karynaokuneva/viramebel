@@ -47,8 +47,8 @@ export function Hero() {
         </p>
 
         <div className={styles.actions}>
-          <Link href="/kontakty" className={styles.primaryBtn}>
-            Звʼязатися з нами
+          <Link href="/rozrahunok" className={styles.primaryBtn}>
+            Замовити розрахунок
           </Link>
           <Link href="/katalog" className={styles.secondaryBtn}>
             Переглянути роботи

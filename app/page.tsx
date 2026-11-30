@@ -1,92 +1,60 @@
 import Link from "next/link";
-import styles from "./page.module.css";
-import { Hero } from "@/components/Hero";
 import type { Metadata } from "next";
+
+import { Hero } from "@/components/Hero";
+import { ProjectCard } from "@/components/ProjectCard";
+import { categories } from "@/data/categories";
+import { projects } from "@/data/projects";
+
+import styles from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "Меблі на замовлення в Одесі | Кухні, шафи, гардеробні",
   description:
-    "Виготовлення меблів на замовлення в Одесі: кухні, шафи-купе, гардеробні та офісні меблі. Безкоштовний замір, власне виробництво, гарантія якості.",
+    "Виготовлення меблів на замовлення в Одесі: кухні, шафи-купе, гардеробні та офісні меблі. Проєктування, виробництво, доставка і монтаж.",
 };
+
+const categoryDescriptions: Record<string, string> = {
+  "kukhni": "Проєктування, виготовлення та монтаж кухонь під розміри вашого приміщення.",
+  "shafy-kupe": "Функціональні шафи-купе для спальні, передпокою або іншого простору.",
+  "garderobni": "Гардеробні системи з продуманим внутрішнім наповненням.",
+  "pryhozhi": "Компактні рішення для зберігання у передпокої.",
+  "vitalni": "Меблі для вітальні, які поєднують зручність і цілісний стиль інтер’єру.",
+  "dytiachi": "Меблі для дитячих кімнат з урахуванням простору та щоденних потреб.",
+  "ofis": "Столи, шафи та інші меблі для офісних і комерційних приміщень.",
+};
+
+const benefits = [
+  { title: "Безкоштовний замір", text: "Допомагаємо визначити точні розміри та врахувати особливості приміщення." },
+  { title: "Індивідуальний проєкт", text: "Підбираємо рішення під ваш простір, побажання та затверджений бюджет." },
+  { title: "Власне виробництво", text: "Контролюємо процес виготовлення та відповідність погодженому проєкту." },
+  { title: "Підбір матеріалів", text: "Пояснюємо різницю між матеріалами та допомагаємо зробити обґрунтований вибір." },
+  { title: "Доставка та монтаж", text: "Організовуємо доставку і встановлення готових меблів на об’єкті." },
+  { title: "Робота з вашими ідеями", text: "Можна надіслати ескіз або фотографію бажаного рішення для обговорення." },
+];
+
+const workStages = [
+  { number: "01", title: "Проєктування", text: "Обговорюємо побажання, робимо замір, підбираємо матеріали та погоджуємо проєкт." },
+  { number: "02", title: "Виробництво", text: "Виготовляємо меблі за погодженими розмірами та перевіряємо якість результату." },
+  { number: "03", title: "Доставка та монтаж", text: "Доставляємо готовий виріб, встановлюємо його та перевіряємо результат разом із клієнтом." },
+];
 
 export default function HomePage() {
   return (
     <main>
       <Hero />
 
-      <section className={styles.hero}>
-        <div className={`container ${styles.heroGrid}`}>
-          <div>
-            <p className={styles.kicker}>
-              Одеса та область • меблі на замовлення
-            </p>
-            <h1 className={styles.h1}>
-              Кухні, шафи та гардеробні — під ваші розміри
-            </h1>
-
-            <p className={styles.lead}>
-              Замір, проєкт, виготовлення та монтаж. Розрахунок вартості —
-              швидко і без зайвих дзвінків.
-            </p>
-
-            <div className={styles.actions}>
-              <Link href="/rozrahunok" className={styles.primaryBtn}>
-                Замовити розрахунок
-              </Link>
-              <Link href="/katalog" className={styles.secondaryBtn}>
-                Переглянути роботи
-              </Link>
-            </div>
-
-            <div className={styles.stats}>
-              <div className="card" style={{ padding: 14 }}>
-                <div className={styles.statTitle}>Термін</div>
-                <div className={styles.statValue}>від 14 днів</div>
-              </div>
-              <div className="card" style={{ padding: 14 }}>
-                <div className={styles.statTitle}>Гарантія</div>
-                <div className={styles.statValue}>12 міс.</div>
-              </div>
-              <div className="card" style={{ padding: 14 }}>
-                <div className={styles.statTitle}>Підхід</div>
-                <div className={styles.statValue}>під ключ</div>
-              </div>
-            </div>
-          </div>
-
-          <div className={styles.heroMock}>
-            <div className={styles.mockTop}>Проєкт • Виготовлення • Монтаж</div>
-            <div className={styles.mockBody}>
-              <div className={styles.mockLine} />
-              <div className={styles.mockLine} />
-              <div className={styles.mockLineShort} />
-              <div className={styles.mockCardRow}>
-                <div className={styles.mockCard} />
-                <div className={styles.mockCard} />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
       <section className={styles.section}>
         <div className="container">
           <div className={styles.textBlock}>
-            <h2 className={styles.h2}>
-              Виготовлення меблів під замовлення з повним контролем якості
-            </h2>
-
+            <h2 className={styles.h2}>Виготовлення меблів на замовлення в Одесі</h2>
             <p className={styles.lead}>
-              Компанія «ViraMebel» спеціалізується на виготовленні меблів на
-              замовлення в Одесі для квартир, приватних будинків та офісів.
-              Кожен проєкт розробляється індивідуально з урахуванням планування
-              приміщення та побажань клієнта.
+              ViraMebel створює меблі для квартир, будинків та офісів за індивідуальними розмірами.
+              Ми допомагаємо пройти весь шлях — від першої ідеї та заміру до виробництва, доставки й монтажу.
             </p>
-
-            <p>
-              Ми виконуємо повний цикл робіт: безкоштовний замір, створення
-              дизайн-проєкту, виробництво, доставку та професійний монтаж. Такий
-              підхід дозволяє гарантувати точність, довговічність та
-              відповідність результату вашим очікуванням.
+            <p className={styles.p}>
+              Кожен проєкт адаптуємо до планування приміщення, стилю інтер’єру та практичних потреб клієнта.
+              Для попереднього розрахунку достатньо залишити заявку й описати бажаний результат.
             </p>
           </div>
         </div>
@@ -94,124 +62,29 @@ export default function HomePage() {
 
       <section className={styles.sectionAlt}>
         <div className="container">
-          <div className={styles.textBlock}>
-            <h2 className={styles.h2}>Наші напрямки виробництва</h2>
-            <p className={styles.lead}>
-              Виготовляємо меблі під замір для дому та офісу — оберіть категорію
-              і перегляньте приклади робіт.
-            </p>
-
-            <div className={styles.categoryGrid}>
-              <Link className={styles.categoryCard} href="/katalog/kukhni">
-                <span className={styles.cardTitle}>Кухні на замовлення</span>
-                <span className={styles.cardText}>
-                  Проєктування, виробництво та монтаж “під ключ”.
-                </span>
+          <h2 className={styles.h2}>Наші напрямки</h2>
+          <p className={styles.lead}>Оберіть категорію, щоб переглянути приклади робіт і дізнатися більше про рішення.</p>
+          <div className={styles.categoryGrid}>
+            {categories.map((category) => (
+              <Link key={category.id} className={styles.categoryCard} href={`/katalog/${category.slug}`}>
+                <span className={styles.cardTitle}>{category.title}</span>
+                <span className={styles.cardText}>{categoryDescriptions[category.slug] ?? "Індивідуальні меблі під ваші розміри."}</span>
               </Link>
-
-              <Link className={styles.categoryCard} href="/katalog/shafy-kupe">
-                <span className={styles.cardTitle}>Шафи та шафи-купе</span>
-                <span className={styles.cardText}>
-                  Рішення для зберігання з точним підбором наповнення.
-                </span>
-              </Link>
-
-              <Link className={styles.categoryCard} href="/katalog/garderobni">
-                <span className={styles.cardTitle}>Гардеробні</span>
-                <span className={styles.cardText}>
-                  Системи з полицями, ящиками та фурнітурою під ваші задачі.
-                </span>
-              </Link>
-
-              <Link className={styles.categoryCard} href="/katalog/pryhozhі">
-                <span className={styles.cardTitle}>Передпокої</span>
-                <span className={styles.cardText}>
-                  Компактні рішення: тумби, шафи, дзеркала та панелі.
-                </span>
-              </Link>
-
-              <Link className={styles.categoryCard} href="/katalog/vitalni">
-                <span className={styles.cardTitle}>Вітальні</span>
-                <span className={styles.cardText}>
-                  ТВ-зони, стелажі, комоди — у єдиному стилі.
-                </span>
-              </Link>
-
-              <Link className={styles.categoryCard} href="/katalog/ofis">
-                <span className={styles.cardTitle}>Офісні меблі</span>
-                <span className={styles.cardText}>
-                  Столи, тумби, шафи та робочі місця для команди.
-                </span>
-              </Link>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
       <section className={styles.section}>
         <div className="container">
-          <div className={styles.textBlock}>
-            <h2 className={styles.h2}>Чому клієнти обирають нас</h2>
-            <p className={styles.lead}>
-              Працюємо прозоро, дотримуємось термінів і підбираємо рішення під
-              ваші розміри, стиль та бюджет.
-            </p>
-
-            <div className={styles.benefitsGrid}>
-              <div className={styles.benefitCard}>
-                <div className={styles.benefitIcon}>📏</div>
-                <h3 className={styles.h3}>Безкоштовний замір</h3>
-                <p className={styles.p}>
-                  Виїжджаємо на об’єкт у зручний час, робимо точні виміри та
-                  підказуємо оптимальні рішення.
-                </p>
-              </div>
-
-              <div className={styles.benefitCard}>
-                <div className={styles.benefitIcon}>🛡️</div>
-                <h3 className={styles.h3}>Гарантія та контроль якості</h3>
-                <p className={styles.p}>
-                  Працюємо за узгодженим проєктом і перевіряємо відповідність
-                  розмірів та матеріалів перед монтажем.
-                </p>
-              </div>
-
-              <div className={styles.benefitCard}>
-                <div className={styles.benefitIcon}>🏭</div>
-                <h3 className={styles.h3}>Власне виробництво</h3>
-                <p className={styles.p}>
-                  Без посередників: контролюємо процес і формуємо чесну вартість
-                  меблів на замовлення.
-                </p>
-              </div>
-
-              <div className={styles.benefitCard}>
-                <div className={styles.benefitIcon}>🎨</div>
-                <h3 className={styles.h3}>Індивідуальний дизайн</h3>
-                <p className={styles.p}>
-                  Можемо працювати з вашими ідеями або розробити проєкт з нуля —
-                  під стиль інтер’єру та задачі.
-                </p>
-              </div>
-
-              <div className={styles.benefitCard}>
-                <div className={styles.benefitIcon}>🔩</div>
-                <h3 className={styles.h3}>Матеріали під ваш бюджет</h3>
-                <p className={styles.p}>
-                  Підбираємо ДСП/МДФ, фурнітуру та фасади так, щоб збалансувати
-                  ціну, вигляд і довговічність.
-                </p>
-              </div>
-
-              <div className={styles.benefitCard}>
-                <div className={styles.benefitIcon}>🤝</div>
-                <h3 className={styles.h3}>Монтаж “під ключ”</h3>
-                <p className={styles.p}>
-                  Доставка та акуратне встановлення з перевіркою результату —
-                  щоб усе працювало ідеально.
-                </p>
-              </div>
-            </div>
+          <h2 className={styles.h2}>Чому клієнти обирають нас</h2>
+          <div className={styles.benefitsGrid}>
+            {benefits.map((benefit) => (
+              <article key={benefit.title} className={styles.benefitCard}>
+                <h3 className={styles.h3}>{benefit.title}</h3>
+                <p className={styles.p}>{benefit.text}</p>
+              </article>
+            ))}
           </div>
         </div>
       </section>
@@ -219,21 +92,61 @@ export default function HomePage() {
       <section className={styles.sectionAlt}>
         <div className="container">
           <h2 className={styles.h2}>Як ми працюємо</h2>
-          {/* TODO: етапи */}
+          <div className={styles.stageGrid}>
+            {workStages.map((stage) => (
+              <article key={stage.number} className={styles.stageCard}>
+                <span className={styles.stageNumber}>{stage.number}</span>
+                <h3 className={styles.h3}>{stage.title}</h3>
+                <p className={styles.p}>{stage.text}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
       <section className={styles.section}>
         <div className="container">
-          <h2 className={styles.h2}>Матеріали та фурнітура</h2>
-          {/* TODO: матеріали */}
+          <div className={styles.splitBlock}>
+            <div>
+              <h2 className={styles.h2}>Матеріали та фурнітура</h2>
+              <p className={styles.lead}>Підбираємо матеріали та фурнітуру відповідно до проєкту, стилю, навантаження й бюджету.</p>
+              <ul className={styles.materialList}>
+                <li>ДСП, МДФ та інші листові матеріали.</li>
+                <li>Фасади, скло, дерево та стільниці для різних рішень.</li>
+                <li>Фурнітура для зручного та довговічного користування.</li>
+              </ul>
+            </div>
+            <div className={`card ${styles.infoCard}`}>
+              <strong>Потрібен попередній розрахунок?</strong>
+              <p className={styles.p}>Розкажіть про приміщення, розміри та свої побажання — ми допоможемо визначити наступні кроки.</p>
+              <Link href="/rozrahunok" className={styles.primaryBtn}>Замовити розрахунок</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={styles.sectionAlt}>
+        <div className="container">
+          <div className={styles.sectionHeadingRow}>
+            <div>
+              <h2 className={styles.h2}>Наші реалізовані проєкти</h2>
+              <p className={styles.lead}>Приклади меблів, створених за індивідуальними побажаннями клієнтів.</p>
+            </div>
+            <Link href="/katalog" className={styles.secondaryBtn}>Переглянути весь каталог</Link>
+          </div>
+          <div className={styles.projectsGrid}>
+            {projects.slice(0, 3).map((project) => (
+              <ProjectCard key={project.slug} href={`/portfolio/${project.slug}`} label={project.coverLabel} title={project.title} />
+            ))}
+          </div>
         </div>
       </section>
 
       <section className={styles.sectionCta}>
         <div className="container">
           <h2 className={styles.h2}>Розрахуємо вартість вашого проєкту</h2>
-          {/* TODO: CTA */}
+          <p className={styles.ctaText}>Розкажіть нам про ваші побажання, і ми допоможемо підібрати рішення для вашого простору.</p>
+          <Link href="/rozrahunok" className={styles.primaryBtn}>Замовити розрахунок</Link>
         </div>
       </section>
     </main>

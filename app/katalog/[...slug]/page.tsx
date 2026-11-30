@@ -14,6 +14,15 @@ type SlugParams = { slug?: string[] };
 // В Next 16 params может приходить как Promise → типизируем так:
 type PageProps = { params: Promise<SlugParams> };
 
+export function generateStaticParams() {
+  return categories.flatMap((category) => [
+    { slug: [category.slug] },
+    ...(category.sub ?? []).map((subcategory) => ({
+      slug: [category.slug, subcategory.slug],
+    })),
+  ]);
+}
+
 function getCategory(catSlug: string) {
   return categories.find((c) => c.slug === catSlug);
 }
@@ -134,14 +143,24 @@ export default async function CatalogPage({ params }: PageProps) {
           </div>
 
           <div className={styles.grid}>
-            {filtered.map((p) => (
-              <ProjectCard
-                key={p.slug}
-                href={`/portfolio/${p.slug}`}
-                label={p.coverLabel}
-                title={p.title}
-              />
-            ))}
+            {filtered.length > 0 ? (
+              filtered.map((p) => (
+                <ProjectCard
+                  key={p.slug}
+                  href={`/portfolio/${p.slug}`}
+                  label={p.coverLabel}
+                  title={p.title}
+                />
+              ))
+            ) : (
+              <div className={`card ${styles.empty}`}>
+                <strong>Проєктів у цій категорії поки немає</strong>
+                <p>Залиште заявку, щоб обговорити індивідуальне рішення для вашого приміщення.</p>
+                <Link className={styles.cta} href="/rozrahunok">
+                  Замовити розрахунок
+                </Link>
+              </div>
+            )}
           </div>
         </section>
       </div>

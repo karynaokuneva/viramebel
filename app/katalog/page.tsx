@@ -1,38 +1,48 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+
 import { PageHeader } from "@/components/PageHeader";
+import { ProjectCard } from "@/components/ProjectCard";
 import { categories } from "@/data/categories";
 import { projects } from "@/data/projects";
-import { ProjectCard } from "@/components/ProjectCard";
+
 import styles from "./katalog.module.css";
+
+export const metadata: Metadata = {
+  title: "Каталог меблів на замовлення в Одесі | ViraMebel",
+  description:
+    "Перегляньте приклади кухонь, шаф, гардеробних, віталень та інших меблів на замовлення від ViraMebel.",
+};
 
 export default function CatalogPage() {
   return (
     <main>
       <PageHeader
-        title="Каталог робіт"
-        subtitle="Оберіть категорію — покажемо приклади робіт. Це портфоліо, не магазин."
+        title="Каталог меблів"
+        subtitle="Оберіть категорію та перегляньте приклади індивідуальних меблевих рішень. Це портфоліо виконаних робіт, а не каталог готових товарів."
       />
 
       <div className={`container ${styles.layout}`}>
         <aside className={`card ${styles.sidebar}`}>
           <div className={styles.sidebarTitle}>Категорії</div>
-
-          <nav className={styles.nav}>
-            {categories.map((c) => (
-              <div key={c.id} className={styles.navGroup}>
-                <Link className={styles.navLink} href={`/katalog/${c.slug}`}>
-                  {c.title}
+          <nav className={styles.nav} aria-label="Категорії меблів">
+            <div className={styles.navGroup}>
+              <Link className={styles.navLink} href="/katalog">Усі проєкти</Link>
+            </div>
+            {categories.map((category) => (
+              <div key={category.id} className={styles.navGroup}>
+                <Link className={styles.navLink} href={`/katalog/${category.slug}`}>
+                  {category.title}
                 </Link>
-
-                {c.sub ? (
+                {category.sub ? (
                   <div className={styles.subLinks}>
-                    {c.sub.map((s) => (
+                    {category.sub.map((subCategory) => (
                       <Link
-                        key={s.slug}
+                        key={subCategory.slug}
                         className={styles.subLink}
-                        href={`/katalog/${c.slug}/${s.slug}`}
+                        href={`/katalog/${category.slug}/${subCategory.slug}`}
                       >
-                        {s.title}
+                        {subCategory.title}
                       </Link>
                     ))}
                   </div>
@@ -42,21 +52,22 @@ export default function CatalogPage() {
           </nav>
         </aside>
 
-        <section>
+        <section aria-labelledby="catalog-projects-title">
           <div className={styles.topBar}>
-            <div className={styles.count}>Усі роботи: {projects.length}</div>
-            <Link className={styles.cta} href="/rozrahunok">
-              Замовити розрахунок
-            </Link>
+            <div>
+              <h2 id="catalog-projects-title" className={styles.sectionTitle}>Виконані проєкти</h2>
+              <div className={styles.count}>Проєктів: {projects.length}</div>
+            </div>
+            <Link className={styles.cta} href="/rozrahunok">Замовити розрахунок</Link>
           </div>
 
           <div className={styles.grid}>
-            {projects.map((p) => (
+            {projects.map((project) => (
               <ProjectCard
-                key={p.slug}
-                href={`/portfolio/${p.slug}`}
-                label={p.coverLabel}
-                title={p.title}
+                key={project.slug}
+                href={`/portfolio/${project.slug}`}
+                label={project.coverLabel}
+                title={project.title}
               />
             ))}
           </div>

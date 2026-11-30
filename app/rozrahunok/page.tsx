@@ -1,5 +1,12 @@
 import { PageHeader } from "@/components/PageHeader";
 import { LeadForm } from "@/components/LeadForm";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Розрахунок вартості меблів на замовлення | ViraMebel",
+  description:
+    "Залиште заявку на попередній розрахунок меблів на замовлення в Одесі. Опишіть проєкт, розміри та побажання.",
+};
 
 export default function EstimatePage() {
   return (
