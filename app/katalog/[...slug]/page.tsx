@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectCard } from "@/components/ProjectCard";
-import { categories } from "@/data/categories";
-import { projects } from "@/data/projects";
+import { categories as fallbackCategories, type Category } from "@/data/categories";
+import { getCatalogCategories } from "@/lib/catalog/getCategories";
+import { getCatalogProjects } from "@/lib/catalog/getProjects";
 
 import styles from "../katalog.module.css";
 
@@ -14,8 +15,10 @@ type SlugParams = { slug?: string[] };
 // В Next 16 params может приходить как Promise → типизируем так:
 type PageProps = { params: Promise<SlugParams> };
 
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
-  return categories.flatMap((category) => [
+  return fallbackCategories.flatMap((category) => [
     { slug: [category.slug] },
     ...(category.sub ?? []).map((subcategory) => ({
       slug: [category.slug, subcategory.slug],
@@ -23,7 +26,7 @@ export function generateStaticParams() {
   ]);
 }
 
-function getCategory(catSlug: string) {
+function getCategory(categories: Category[], catSlug: string) {
   return categories.find((c) => c.slug === catSlug);
 }
 
@@ -36,6 +39,7 @@ function getSubcategory(cat: ReturnType<typeof getCategory>, subSlug?: string) {
 export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
+  const categories = await getCatalogCategories();
   const { slug } = await params;
   const parts = slug ?? [];
   const [catSlug, subSlug] = parts;
@@ -48,7 +52,7 @@ export async function generateMetadata({
     };
   }
 
-  const cat = getCategory(catSlug);
+  const cat = getCategory(categories, catSlug);
   if (!cat) return { title: "Каталог робіт | ViraMebel" };
 
   const sub = getSubcategory(cat, subSlug);
@@ -68,11 +72,13 @@ export async function generateMetadata({
 }
 
 export default async function CatalogPage({ params }: PageProps) {
+  const categories = await getCatalogCategories();
+  const projects = await getCatalogProjects();
   const { slug } = await params; // ✅ вот ключевая строка
   const parts = slug ?? [];
   const [catSlug, subSlug] = parts;
 
-  const cat = catSlug ? getCategory(catSlug) : undefined;
+  const cat = catSlug ? getCategory(categories, catSlug) : undefined;
   if (catSlug && !cat) return notFound();
 
   const sub = cat ? getSubcategory(cat, subSlug) : undefined;
