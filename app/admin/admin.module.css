@@ -110,6 +110,24 @@
   font-size: 20px;
 }
 
+.statusControl {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.statusSelect {
+  width: min(100%, 220px);
+  border: 1px solid rgba(17, 24, 39, 0.16);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  background: #fff;
+}
+
 .leadDetails {
   display: flex;
   flex-wrap: wrap;
