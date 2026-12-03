@@ -64,19 +64,15 @@ export async function POST(request: Request) {
 
   try {
     const supabase = createSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("leads")
-      .insert({
-        name,
-        phone_or_email: phoneOrEmail,
-        messengers: messengers(body.messengers),
-        material: text(body.material) || null,
-        layout: text(body.layout) || null,
-        size: size || null,
-        message: text(body.message) || null,
-      })
-      .select("id")
-      .single();
+    const { error } = await supabase.from("leads").insert({
+      name,
+      phone_or_email: phoneOrEmail,
+      messengers: messengers(body.messengers),
+      material: text(body.material) || null,
+      layout: text(body.layout) || null,
+      size: size || null,
+      message: text(body.message) || null,
+    });
 
     if (error) {
       console.error("Supabase lead insert failed:", error);
@@ -86,7 +82,7 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ leadId: data.id }, { status: 201 });
+    return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error("Lead API request failed:", error);
     return NextResponse.json(
