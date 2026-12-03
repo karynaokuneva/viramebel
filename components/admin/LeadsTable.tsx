@@ -19,6 +19,12 @@ type Lead = {
   status: string;
 };
 
+const STATUS_OPTIONS = [
+  { value: "new", label: "Нова" },
+  { value: "in_progress", label: "У роботі" },
+  { value: "completed", label: "Завершена" },
+];
+
 function formatFileSize(size: number | null) {
   if (!size) return "";
   return `${(size / 1024 / 1024).toFixed(1)} МБ`;
@@ -28,6 +34,7 @@ export function LeadsTable() {
   const [leads, setLeads] = useState<Lead[]>([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/admin/leads")
@@ -65,6 +72,38 @@ export function LeadsTable() {
     return <p className={styles.muted}>Поки що немає заявок.</p>;
   }
 
+  async function updateStatus(id: string, status: string) {
+    setUpdatingId(id);
+
+    try {
+      const response = await fetch(`/api/admin/leads/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+
+      const result = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        throw new Error(result.error ?? "Не вдалося оновити статус.");
+      }
+
+      setLeads((currentLeads) =>
+        currentLeads.map((lead) =>
+          lead.id === id ? { ...lead, status } : lead,
+        ),
+      );
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : "Не вдалося оновити статус.",
+      );
+    } finally {
+      setUpdatingId(null);
+    }
+  }
+
   return (
     <div className={styles.leadsList}>
       {leads.map((lead) => (
@@ -81,6 +120,22 @@ export function LeadsTable() {
               }).format(new Date(lead.created_at))}
             </time>
           </div>
+
+          <label className={styles.statusControl}>
+            Статус
+            <select
+              className={styles.statusSelect}
+              value={lead.status}
+              disabled={updatingId === lead.id}
+              onChange={(event) => updateStatus(lead.id, event.target.value)}
+            >
+              {STATUS_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <div className={styles.leadDetails}>
             {lead.material ? <span>Матеріал: {lead.material}</span> : null}
