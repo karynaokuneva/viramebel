@@ -13,6 +13,9 @@ export default function AdminPage() {
         <Link className={styles.link} href="/">
           Повернутися на сайт
         </Link>
+        <Link className={styles.link} href="/admin/projects">
+          Переглянути проєкти
+        </Link>
       </div>
     </main>
   );
