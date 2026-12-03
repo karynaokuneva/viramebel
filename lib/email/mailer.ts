@@ -24,6 +24,11 @@ export type LeadEmailData = {
   layout?: string;
   size?: string;
   message?: string;
+  attachment?: {
+    filename: string;
+    content: Buffer;
+    contentType?: string;
+  };
 };
 
 export async function sendLeadEmail(lead: LeadEmailData) {
@@ -45,6 +50,7 @@ export async function sendLeadEmail(lead: LeadEmailData) {
     lead.layout ? `Розташування: ${lead.layout}` : "",
     lead.size ? `Розмір: ${lead.size}` : "",
     lead.message ? `Повідомлення: ${lead.message}` : "",
+    lead.attachment ? `Attachment: ${lead.attachment.filename}` : "",
   ].filter(Boolean);
 
   await transporter.sendMail({
@@ -52,5 +58,6 @@ export async function sendLeadEmail(lead: LeadEmailData) {
     to: recipient,
     subject: `Нова заявка ViraMebel — ${type}`,
     text: lines.join("\n"),
+    attachments: lead.attachment ? [lead.attachment] : undefined,
   });
 }

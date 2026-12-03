@@ -121,19 +121,26 @@ export function LeadForm({ variant }: { variant: Variant }) {
     const estimateData = variant === "estimate" ? estimate : undefined;
 
     try {
+      const formData = new FormData();
+      formData.append("variant", variant);
+      formData.append("name", state.name);
+      formData.append("phoneOrEmail", state.phoneOrEmail);
+      formData.append("messengers", JSON.stringify(state.messengers));
+      formData.append("message", state.message);
+
+      if (estimateData) {
+        formData.append("material", estimateData.material);
+        formData.append("layout", estimateData.layout);
+        formData.append("size", estimateData.size);
+
+        if (estimateData.file) {
+          formData.append("file", estimateData.file);
+        }
+      }
+
       const response = await fetch("/api/leads", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          variant,
-          name: state.name,
-          phoneOrEmail: state.phoneOrEmail,
-          messengers: state.messengers,
-          material: estimateData?.material,
-          layout: estimateData?.layout,
-          size: estimateData?.size,
-          message: state.message,
-        }),
+        body: formData,
       });
 
       const result = (await response.json()) as {
