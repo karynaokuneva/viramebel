@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/PageHeader";
 import { ProjectCard } from "@/components/ProjectCard";
-import { categories } from "@/data/categories";
-import { projects } from "@/data/projects";
+import { getCatalogCategories } from "@/lib/catalog/getCategories";
+import { getCatalogProjects } from "@/lib/catalog/getProjects";
 
 import styles from "./katalog.module.css";
 
@@ -14,7 +14,12 @@ export const metadata: Metadata = {
     "Перегляньте приклади кухонь, шаф, гардеробних, віталень та інших меблів на замовлення від ViraMebel.",
 };
 
-export default function CatalogPage() {
+export const dynamic = "force-dynamic";
+
+export default async function CatalogPage() {
+  const categories = await getCatalogCategories();
+  const projects = await getCatalogProjects();
+
   return (
     <main>
       <PageHeader
