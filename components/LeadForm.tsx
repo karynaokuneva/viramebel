@@ -54,6 +54,7 @@ export function LeadForm({ variant }: { variant: Variant }) {
   const [sent, setSent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [submitNotice, setSubmitNotice] = useState("");
 
   const [contact, setContact] = useState<ContactState>(contactInitial);
   const [estimate, setEstimate] = useState<EstimateState>(estimateInitial);
@@ -105,6 +106,7 @@ export function LeadForm({ variant }: { variant: Variant }) {
   function reset() {
     setSent(false);
     setSubmitError("");
+    setSubmitNotice("");
     setContact(contactInitial);
     setEstimate(estimateInitial);
   }
@@ -134,12 +136,16 @@ export function LeadForm({ variant }: { variant: Variant }) {
         }),
       });
 
-      const result = (await response.json()) as { error?: string };
+      const result = (await response.json()) as {
+        error?: string;
+        warning?: string;
+      };
 
       if (!response.ok) {
         throw new Error(result.error ?? "Не вдалося надіслати заявку.");
       }
 
+      setSubmitNotice(result.warning ?? "");
       setSent(true);
     } catch (error) {
       setSubmitError(
@@ -160,6 +166,7 @@ export function LeadForm({ variant }: { variant: Variant }) {
         <div className={styles.sentText}>
           Ми звʼяжемося з вами найближчим часом.
         </div>
+        {submitNotice ? <div className={styles.error}>{submitNotice}</div> : null}
         <button className={styles.secondaryBtn} type="button" onClick={reset}>
           Відправити ще одну заявку
         </button>

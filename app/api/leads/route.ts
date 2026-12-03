@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { sendLeadEmail } from "@/lib/email/mailer";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 type LeadVariant = "contact" | "estimate";
@@ -82,7 +83,34 @@ export async function POST(request: Request) {
       );
     }
 
-    return NextResponse.json({ success: true }, { status: 201 });
+    let emailSent = true;
+
+    try {
+      await sendLeadEmail({
+        variant,
+        name,
+        phoneOrEmail,
+        messengers: messengers(body.messengers),
+        material: text(body.material) || undefined,
+        layout: text(body.layout) || undefined,
+        size: size || undefined,
+        message: text(body.message) || undefined,
+      });
+    } catch (emailError) {
+      emailSent = false;
+      console.error("Lead email notification failed:", emailError);
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        emailSent,
+        warning: emailSent
+          ? undefined
+          : "Заявку збережено, але email-сповіщення не було надіслано.",
+      },
+      { status: 201 },
+    );
   } catch (error) {
     console.error("Lead API request failed:", error);
     return NextResponse.json(
