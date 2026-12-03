@@ -11,5 +11,15 @@ export default async function ProtectedAdminLayout({
     redirect("/admin/login");
   }
 
+  const { data: admin, error: adminError } = await supabase
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+
+  if (adminError || !admin) {
+    redirect("/admin/login?error=not-authorized");
+  }
+
   return children;
 }
