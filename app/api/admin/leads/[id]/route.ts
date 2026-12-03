@@ -25,10 +25,12 @@ export async function PATCH(
     return NextResponse.json({ error: "Некоректний статус заявки." }, { status: 400 });
   }
 
-  const { error } = await supabase
+  const { data: updatedLead, error } = await supabase
     .from("leads")
     .update({ status })
-    .eq("id", id);
+    .eq("id", id)
+    .select("id, status")
+    .maybeSingle();
 
   if (error) {
     console.error("Admin lead status update failed:", error);
@@ -38,5 +40,12 @@ export async function PATCH(
     );
   }
 
-  return NextResponse.json({ success: true, status });
+  if (!updatedLead) {
+    return NextResponse.json(
+      { error: "Заявку не знайдено або оновлення заборонено." },
+      { status: 404 },
+    );
+  }
+
+  return NextResponse.json({ success: true, status: updatedLead.status });
 }
