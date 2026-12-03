@@ -1,0 +1,88 @@
+.page {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  padding: 64px 16px;
+}
+
+.authCard,
+.panel {
+  width: min(100%, 480px);
+  padding: 32px;
+}
+
+.panel {
+  width: min(100%, 720px);
+}
+
+.eyebrow {
+  color: var(--primary);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 42px);
+  line-height: 1.1;
+}
+
+.description {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 16px 0 24px;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.label {
+  display: grid;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  border: 1px solid rgba(17, 24, 39, 0.16);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font: inherit;
+  background: #fff;
+}
+
+.button {
+  border: 0;
+  border-radius: 999px;
+  padding: 13px 18px;
+  color: #fff;
+  background: var(--accent);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.error {
+  margin: 0;
+  color: #b42318;
+}
+
+.link {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .authCard,
+  .panel {
+    padding: 24px;
+  }
+}
