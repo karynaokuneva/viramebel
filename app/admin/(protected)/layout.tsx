@@ -1,23 +1,16 @@
 import { redirect } from "next/navigation";
-import { createSupabaseAuthServerClient } from "@/lib/supabase/auth-server";
+import { getAdminContext } from "@/lib/admin/auth";
 
 export default async function ProtectedAdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  const supabase = await createSupabaseAuthServerClient();
-  const { data } = await supabase.auth.getUser();
+  const { user, isAdmin } = await getAdminContext();
 
-  if (!data.user) {
+  if (!user) {
     redirect("/admin/login");
   }
 
-  const { data: admin, error: adminError } = await supabase
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id", data.user.id)
-    .maybeSingle();
-
-  if (adminError || !admin) {
+  if (!isAdmin) {
     redirect("/admin/login?error=not-authorized");
   }
 
