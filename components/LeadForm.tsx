@@ -52,6 +52,9 @@ function toggleMessenger(list: Messenger[], item: Messenger) {
 
 export function LeadForm({ variant }: { variant: Variant }) {
   const [sent, setSent] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitNotice, setSubmitNotice] = useState("");
 
   const [contact, setContact] = useState<ContactState>(contactInitial);
   const [estimate, setEstimate] = useState<EstimateState>(estimateInitial);
@@ -102,6 +105,8 @@ export function LeadForm({ variant }: { variant: Variant }) {
 
   function reset() {
     setSent(false);
+    setSubmitError("");
+    setSubmitNotice("");
     setContact(contactInitial);
     setEstimate(estimateInitial);
   }
@@ -111,9 +116,53 @@ export function LeadForm({ variant }: { variant: Variant }) {
     if (!canSubmit) return;
 
     // Пока что “заглушка”: выводим данные в консоль
-    console.log("LEAD FORM SUBMIT:", { variant, data: state });
+    setIsSubmitting(true);
+    setSubmitError("");
+    const estimateData = variant === "estimate" ? estimate : undefined;
 
-    setSent(true);
+    try {
+      const formData = new FormData();
+      formData.append("variant", variant);
+      formData.append("name", state.name);
+      formData.append("phoneOrEmail", state.phoneOrEmail);
+      formData.append("messengers", JSON.stringify(state.messengers));
+      formData.append("message", state.message);
+
+      if (estimateData) {
+        formData.append("material", estimateData.material);
+        formData.append("layout", estimateData.layout);
+        formData.append("size", estimateData.size);
+
+        if (estimateData.file) {
+          formData.append("file", estimateData.file);
+        }
+      }
+
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        body: formData,
+      });
+
+      const result = (await response.json()) as {
+        error?: string;
+        warning?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(result.error ?? "Не вдалося надіслати заявку.");
+      }
+
+      setSubmitNotice(result.warning ?? "");
+      setSent(true);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Не вдалося надіслати заявку. Спробуйте ще раз.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   // 5) UI после успешной “отправки”
@@ -124,6 +173,7 @@ export function LeadForm({ variant }: { variant: Variant }) {
         <div className={styles.sentText}>
           Ми звʼяжемося з вами найближчим часом.
         </div>
+        {submitNotice ? <div className={styles.error}>{submitNotice}</div> : null}
         <button className={styles.secondaryBtn} type="button" onClick={reset}>
           Відправити ще одну заявку
         </button>
@@ -325,10 +375,12 @@ export function LeadForm({ variant }: { variant: Variant }) {
         <button
           className={styles.primaryBtn}
           type="submit"
-          disabled={!canSubmit}
+          disabled={!canSubmit || isSubmitting}
         >
           {variant === "contact" ? "Надіслати заявку" : "Дізнатись вартість"}
         </button>
+
+        {submitError ? <div className={styles.error}>{submitError}</div> : null}
 
         <div className={styles.smallNote}>
           Після відправки ми звʼяжемося з вами протягом дня.
