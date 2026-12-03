@@ -5,8 +5,10 @@ import type { Metadata } from "next";
 import { LeadForm } from "@/components/LeadForm";
 import { PageHeader } from "@/components/PageHeader";
 import { PlaceholderImage } from "@/components/PlaceholderImage";
-import { categories } from "@/data/categories";
-import { projects } from "@/data/projects";
+import type { Category } from "@/data/categories";
+import { projects as fallbackProjects } from "@/data/projects";
+import { getCatalogCategories } from "@/lib/catalog/getCategories";
+import { getCatalogProjects } from "@/lib/catalog/getProjects";
 
 import styles from "./project.module.css";
 
@@ -14,24 +16,27 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
+export const dynamic = "force-dynamic";
+
 export function generateStaticParams() {
-  return projects.map((project) => ({ slug: project.slug }));
+  return fallbackProjects.map((project) => ({ slug: project.slug }));
 }
 
-function getCategory(slug: string) {
+function getCategory(categories: Category[], slug: string) {
   return categories.find((category) => category.slug === slug);
 }
 
-function getCategoryTitle(slug: string) {
-  return getCategory(slug)?.title ?? slug;
+function getCategoryTitle(categories: Category[], slug: string) {
+  return getCategory(categories, slug)?.title ?? slug;
 }
 
-function getSubcategoryTitle(categorySlug: string, subSlug?: string) {
+function getSubcategoryTitle(categories: Category[], categorySlug: string, subSlug?: string) {
   if (!subSlug) return undefined;
-  return getCategory(categorySlug)?.sub?.find((sub) => sub.slug === subSlug)?.title ?? subSlug;
+  return getCategory(categories, categorySlug)?.sub?.find((sub) => sub.slug === subSlug)?.title ?? subSlug;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const projects = await getCatalogProjects();
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
 
@@ -46,13 +51,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ProjectPage({ params }: PageProps) {
+  const categories = await getCatalogCategories();
+  const projects = await getCatalogProjects();
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
 
   if (!project) return notFound();
 
-  const categoryTitle = getCategoryTitle(project.categorySlug);
-  const subcategoryTitle = getSubcategoryTitle(project.categorySlug, project.subSlug);
+  const categoryTitle = getCategoryTitle(categories, project.categorySlug);
+  const subcategoryTitle = getSubcategoryTitle(categories, project.categorySlug, project.subSlug);
   const relatedProjects = projects
     .filter((item) => item.categorySlug === project.categorySlug && item.slug !== project.slug)
     .slice(0, 3);
