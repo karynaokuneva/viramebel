@@ -29,6 +29,13 @@ const STATUSES = [
   { value: "completed", label: "Завершена" },
 ];
 
+const FILTERS = [
+  { value: "all", label: "Усі" },
+  { value: "new", label: "Нові" },
+  { value: "in_progress", label: "У роботі" },
+  { value: "completed", label: "Архів" },
+] as const;
+
 const dateFormat = new Intl.DateTimeFormat("uk-UA", { dateStyle: "medium", timeStyle: "short" });
 
 function LeadStatus({ value }: { value: string }) {
@@ -44,11 +51,14 @@ export function LeadsTable() {
   const [loadError, setLoadError] = useState("");
   const [statusError, setStatusError] = useState("");
   const [notice, setNotice] = useState("");
+  const [filter, setFilter] = useState<(typeof FILTERS)[number]["value"]>("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
   const detailsHeading = useRef<HTMLHeadingElement>(null);
   const activeCard = useRef<HTMLButtonElement>(null);
-  const selected = leads?.find((lead) => lead.id === selectedId) ?? leads?.[0];
+  const visible = leads?.filter((lead) => filter === "all" || lead.status === filter) ?? [];
+  const opened = visible.find((lead) => lead.id === selectedId);
+  const selected = opened ?? visible[0];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -108,25 +118,36 @@ export function LeadsTable() {
 
   if (loadError) return <p className={styles.error} role="alert">{loadError}</p>;
   if (!leads) return <p role="status">Завантаження заявок…</p>;
-  if (!selected) return <p className={styles.empty}>Поки що немає заявок.</p>;
+  if (!leads.length) return <p className={styles.empty}>Поки що немає заявок.</p>;
 
-  const specifications = [
+  const specifications = selected ? [
     { label: "Матеріал", value: selected.material },
     { label: "Розташування", value: selected.layout },
     { label: "Розмір", value: selected.size },
-  ].filter(({ value }) => Boolean(value));
-  const attachmentUrl = selected.attachment_url;
-  const attachmentName = selected.attachment_name;
-  const isImage = selected.attachment_type?.startsWith("image/");
+  ].filter(({ value }) => Boolean(value)) : [];
+  const attachmentUrl = selected?.attachment_url;
+  const attachmentName = selected?.attachment_name;
+  const isImage = selected?.attachment_type?.startsWith("image/");
 
   return (
-    <div className={styles.workspace} data-detail-open={selectedId !== null}>
+    <div className={styles.workspace} data-detail-open={Boolean(opened)}>
       <section className={styles.inbox} aria-label="Список заявок">
-        <div className={styles.inboxHeading}><h2>Усі заявки</h2><span>{leads.length}</span></div>
+        <div className={styles.inboxHeading}><h2>Список заявок</h2><span>{visible.length}</span></div>
+        <div className={styles.filters} role="group" aria-label="Фільтр за статусом">
+          {FILTERS.map(({ value, label }) => (
+            <button type="button" key={value} aria-pressed={filter === value} onClick={() => {
+              setFilter(value);
+              setSelectedId(null);
+              setStatusError("");
+              setNotice("");
+            }}>{label}</button>
+          ))}
+        </div>
+        {!visible.length && <p className={styles.empty}>У цьому розділі поки немає заявок.</p>}
         <ul className={styles.queue}>
-          {leads.map((lead) => (
+          {visible.map((lead) => (
             <li key={lead.id}>
-              <button type="button" className={styles.queueItem} aria-pressed={selected.id === lead.id}
+              <button type="button" className={styles.queueItem} aria-pressed={selected?.id === lead.id}
                 ref={selectedId === lead.id ? activeCard : undefined} onClick={() => showLead(lead.id)}>
                 <span className={styles.queueTop}>
                   <strong>{lead.name}</strong>
@@ -140,7 +161,7 @@ export function LeadsTable() {
         </ul>
       </section>
 
-      <article className={styles.details}>
+      {selected && <article className={styles.details}>
         <button type="button" className={styles.mobileBack} onClick={returnToList}>
           <AdminIcon name="back" /> До списку заявок
         </button>
@@ -207,7 +228,7 @@ export function LeadsTable() {
             </a>
           </section>
         )}
-      </article>
+      </article>}
     </div>
   );
 }

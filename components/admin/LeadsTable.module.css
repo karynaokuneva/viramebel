@@ -45,6 +45,30 @@
   gap: 8px;
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.filters button {
+  min-height: 36px;
+  padding: 5px 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filters button[aria-pressed="true"] {
+  border-color: #226b70;
+  background: #226b70;
+  color: #fff;
+}
+
 .queueItem {
   display: grid;
   width: 100%;
