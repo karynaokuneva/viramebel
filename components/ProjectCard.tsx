@@ -7,12 +7,13 @@ type Props = {
   label: string;
   title?: string;
   photoUrl?: string;
+  photoHeight?: number;
 };
 
-export function ProjectCard({ href, label, title, photoUrl }: Props) {
+export function ProjectCard({ href, label, title, photoUrl, photoHeight = 220 }: Props) {
   return (
     <Link href={href} className={styles.card}>
-      <PlaceholderImage label={label} height={220} src={photoUrl} />
+      <PlaceholderImage label={label} height={photoHeight} src={photoUrl} />
       {title ? <div className={styles.title}>{title}</div> : null}
     </Link>
   );
