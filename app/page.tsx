@@ -1,11 +1,10 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 
 import { Hero } from "@/components/Hero";
-import { ProjectCard } from "@/components/ProjectCard";
-import { categories } from "@/data/categories";
-import { projects } from "@/data/projects";
-
+import { getCatalogCategories } from "@/lib/catalog/getCategories";
+import { getCatalogProjects } from "@/lib/catalog/getProjects";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -14,141 +13,151 @@ export const metadata: Metadata = {
     "Виготовлення меблів на замовлення в Одесі: кухні, шафи-купе, гардеробні та офісні меблі. Проєктування, виробництво, доставка і монтаж.",
 };
 
+const icons = {
+  measure: "M3 16 16 3l5 5L8 21z M7 12l2 2m2-6 2 2m2-6 2 2",
+  layers: "m2 8 10-5 10 5-10 5z M2 12l10 5 10-5 M2 16l10 5 10-5",
+  cabinet: "M4 3h16v18H4z M12 3v18 M8 10v4m8-4v4",
+  check: "M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z M9 12l2 2 4-4",
+  pencil: "m4 20 4-1L20 7l-3-3L5 16z M14 7l3 3",
+  delivery: "M2 5h12v12H2z M14 9h4l4 4v4h-8 M8 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0 M20 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
+  message: "M3 4h18v13H9l-5 4v-4H3z M7 9h10m-10 4h7",
+  arrow: "M4 12h15m-6-6 6 6-6 6",
+} as const;
+
+function HomeIcon({ name }: { name: keyof typeof icons }) {
+  return (
+    <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor"
+      strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={icons[name]} />
+    </svg>
+  );
+}
+
 const categoryDescriptions: Record<string, string> = {
-  "kukhni": "Проєктування, виготовлення та монтаж кухонь під розміри вашого приміщення.",
-  "shafy-kupe": "Функціональні шафи-купе для спальні, передпокою або іншого простору.",
-  "garderobni": "Гардеробні системи з продуманим внутрішнім наповненням.",
-  "pryhozhi": "Компактні рішення для зберігання у передпокої.",
-  "vitalni": "Меблі для вітальні, які поєднують зручність і цілісний стиль інтер’єру.",
-  "dytiachi": "Меблі для дитячих кімнат з урахуванням простору та щоденних потреб.",
-  "ofis": "Столи, шафи та інші меблі для офісних і комерційних приміщень.",
+  kukhni: "Кухні під ваше планування",
+  "shafy-kupe": "Зручне зберігання речей",
+  garderobni: "Продумане наповнення",
+  pryhozhi: "Рішення для передпокою",
+  vitalni: "Меблі для відпочинку й зберігання",
+  dytiachi: "Меблі для дитячих кімнат",
+  ofis: "Меблі для робочого простору",
 };
 
+const qualities = [
+  { icon: "measure", title: "Індивідуальні розміри", text: "Під ваш простір" },
+  { icon: "layers", title: "Підбір матеріалів", text: "МДФ, ДСП, скло та дерево" },
+  { icon: "cabinet", title: "Сучасна фурнітура", text: "Для щоденного користування" },
+  { icon: "check", title: "Монтаж на об’єкті", text: "З перевіркою результату" },
+] as const;
+
 const benefits = [
-  { title: "Безкоштовний замір", text: "Допомагаємо визначити точні розміри та врахувати особливості приміщення." },
-  { title: "Індивідуальний проєкт", text: "Підбираємо рішення під ваш простір, побажання та затверджений бюджет." },
-  { title: "Власне виробництво", text: "Контролюємо процес виготовлення та відповідність погодженому проєкту." },
-  { title: "Підбір матеріалів", text: "Пояснюємо різницю між матеріалами та допомагаємо зробити обґрунтований вибір." },
-  { title: "Доставка та монтаж", text: "Організовуємо доставку і встановлення готових меблів на об’єкті." },
-  { title: "Робота з вашими ідеями", text: "Можна надіслати ескіз або фотографію бажаного рішення для обговорення." },
-];
+  { icon: "measure", title: "Безкоштовний замір", text: "Визначаємо точні розміри й враховуємо особливості приміщення." },
+  { icon: "pencil", title: "Індивідуальний проєкт", text: "Підбираємо рішення під ваш простір, побажання та бюджет." },
+  { icon: "cabinet", title: "Власне виробництво", text: "Контролюємо виготовлення та відповідність погодженому проєкту." },
+  { icon: "layers", title: "Підбір матеріалів", text: "Пояснюємо різницю між фасадами, стільницями й фурнітурою." },
+  { icon: "delivery", title: "Доставка та монтаж", text: "Доставляємо й встановлюємо готові меблі на об’єкті." },
+  { icon: "message", title: "Робота з вашими ідеями", text: "Надішліть ескіз або фото бажаного рішення для обговорення." },
+] as const;
 
 const workStages = [
-  { number: "01", title: "Проєктування", text: "Обговорюємо побажання, робимо замір, підбираємо матеріали та погоджуємо проєкт." },
-  { number: "02", title: "Виробництво", text: "Виготовляємо меблі за погодженими розмірами та перевіряємо якість результату." },
-  { number: "03", title: "Доставка та монтаж", text: "Доставляємо готовий виріб, встановлюємо його та перевіряємо результат разом із клієнтом." },
+  { title: "Проєктування", text: "Обговорюємо побажання, робимо замір, підбираємо матеріали та погоджуємо проєкт." },
+  { title: "Виробництво", text: "Виготовляємо меблі за погодженими розмірами та перевіряємо якість." },
+  { title: "Доставка та монтаж", text: "Встановлюємо меблі та перевіряємо результат разом із клієнтом." },
 ];
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const [categories, projects] = await Promise.all([getCatalogCategories(), getCatalogProjects()]);
+  const featured = projects.slice(0, 3);
+
   return (
-    <main>
+    <main className={styles.home}>
       <Hero />
 
-      <section className={styles.section}>
-        <div className="container">
-          <div className={styles.textBlock}>
-            <h2 className={styles.h2}>Виготовлення меблів на замовлення в Одесі</h2>
-            <p className={styles.lead}>
-              ViraMebel створює меблі для квартир, будинків та офісів за індивідуальними розмірами.
-              Ми допомагаємо пройти весь шлях — від першої ідеї та заміру до виробництва, доставки й монтажу.
-            </p>
-            <p className={styles.p}>
-              Кожен проєкт адаптуємо до планування приміщення, стилю інтер’єру та практичних потреб клієнта.
-              Для попереднього розрахунку достатньо залишити заявку й описати бажаний результат.
-            </p>
-          </div>
-        </div>
-      </section>
+      <div className={styles.body}>
+        <ul className={styles.qualities} aria-label="Що ми пропонуємо">
+          {qualities.map(({ icon, title, text }) => (
+            <li key={title}><HomeIcon name={icon} /><div><strong>{title}</strong><p>{text}</p></div></li>
+          ))}
+        </ul>
 
-      <section className={styles.sectionAlt}>
-        <div className="container">
-          <h2 className={styles.h2}>Наші напрямки</h2>
-          <p className={styles.lead}>Оберіть категорію, щоб переглянути приклади робіт і дізнатися більше про рішення.</p>
+        <section className={styles.section} aria-labelledby="directions-title">
+          <div className={styles.sectionHeading}>
+            <div><h2 id="directions-title">Наші напрямки</h2><p>Оберіть категорію, щоб переглянути приклади робіт.</p></div>
+            <Link href="/katalog" className={styles.sectionLink}>Переглянути каталог <HomeIcon name="arrow" /></Link>
+          </div>
           <div className={styles.categoryGrid}>
-            {categories.map((category) => (
-              <Link key={category.id} className={styles.categoryCard} href={`/katalog/${category.slug}`}>
-                <span className={styles.cardTitle}>{category.title}</span>
-                <span className={styles.cardText}>{categoryDescriptions[category.slug] ?? "Індивідуальні меблі під ваші розміри."}</span>
-              </Link>
-            ))}
+            {categories.map((category) => {
+              const cover = projects.find((project) => project.categorySlug === category.slug && project.photoUrls?.[0])?.photoUrls?.[0];
+              const source = cover ?? (category.slug === "kukhni" ? "/hero.jpg" : undefined);
+              return (
+                <Link key={category.id} href={`/katalog/${category.slug}`} className={styles.categoryCard}>
+                  {source && <Image src={source} alt="" fill unoptimized sizes="(max-width: 600px) 50vw, 20vw" />}
+                  <div className={styles.tileCaption}>
+                    <HomeIcon name="cabinet" />
+                    <div className={styles.tileText}>
+                      <h3>{category.title}</h3>
+                      <p>{categoryDescriptions[category.slug] ?? "Меблі під ваші розміри"}</p>
+                    </div>
+                    <span className={styles.tileArrow}><HomeIcon name="arrow" /></span>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className={styles.section}>
-        <div className="container">
-          <h2 className={styles.h2}>Чому клієнти обирають нас</h2>
-          <div className={styles.benefitsGrid}>
-            {benefits.map((benefit) => (
-              <article key={benefit.title} className={styles.benefitCard}>
-                <h3 className={styles.h3}>{benefit.title}</h3>
-                <p className={styles.p}>{benefit.text}</p>
-              </article>
+        <section className={styles.section} aria-labelledby="benefits-title">
+          <h2 id="benefits-title">Чому клієнти обирають нас</h2>
+          <ul className={styles.benefitsGrid}>
+            {benefits.map(({ icon, title, text }) => (
+              <li key={title}><HomeIcon name={icon} /><div><h3>{title}</h3><p>{text}</p></div></li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ul>
+        </section>
 
-      <section className={styles.sectionAlt}>
-        <div className="container">
-          <h2 className={styles.h2}>Як ми працюємо</h2>
-          <div className={styles.stageGrid}>
-            {workStages.map((stage) => (
-              <article key={stage.number} className={styles.stageCard}>
-                <span className={styles.stageNumber}>{stage.number}</span>
-                <h3 className={styles.h3}>{stage.title}</h3>
-                <p className={styles.p}>{stage.text}</p>
-              </article>
+        <section className={styles.section} aria-labelledby="work-title">
+          <h2 id="work-title">Як ми працюємо</h2>
+          <ol className={styles.stageGrid}>
+            {workStages.map(({ title, text }) => (
+              <li key={title}><h3>{title}</h3><p>{text}</p></li>
             ))}
-          </div>
-        </div>
-      </section>
+          </ol>
+        </section>
 
-      <section className={styles.section}>
-        <div className="container">
-          <div className={styles.splitBlock}>
-            <div>
-              <h2 className={styles.h2}>Матеріали та фурнітура</h2>
-              <p className={styles.lead}>Підбираємо матеріали та фурнітуру відповідно до проєкту, стилю, навантаження й бюджету.</p>
-              <ul className={styles.materialList}>
-                <li>ДСП, МДФ та інші листові матеріали.</li>
-                <li>Фасади, скло, дерево та стільниці для різних рішень.</li>
-                <li>Фурнітура для зручного та довговічного користування.</li>
-              </ul>
+        <section id="projects" className={styles.section} aria-labelledby="projects-title">
+          <div className={styles.sectionHeading}>
+            <div><h2 id="projects-title">Наші реалізовані проєкти</h2><p>Приклади меблів, створених за індивідуальними розмірами.</p></div>
+            <Link href="/katalog" className={styles.sectionLink}>Усі проєкти <HomeIcon name="arrow" /></Link>
+          </div>
+          {featured.length > 0 ? (
+            <div className={styles.projectsGrid}>
+              {featured.map((project) => (
+                <Link key={project.slug} href={`/portfolio/${project.slug}`} className={styles.projectCard}>
+                  {project.photoUrls?.[0] && <Image src={project.photoUrls[0]} alt="" fill unoptimized
+                    sizes="(max-width: 600px) 100vw, (max-width: 900px) 50vw, 33vw" />}
+                  <div className={styles.tileCaption}>
+                    <h3>{project.title ?? project.coverLabel}</h3>
+                    <span className={styles.tileArrow}><HomeIcon name="arrow" /></span>
+                  </div>
+                </Link>
+              ))}
             </div>
-            <div className={`card ${styles.infoCard}`}>
-              <strong>Потрібен попередній розрахунок?</strong>
-              <p className={styles.p}>Розкажіть про приміщення, розміри та свої побажання — ми допоможемо визначити наступні кроки.</p>
-              <Link href="/rozrahunok" className={styles.primaryBtn}>Замовити розрахунок</Link>
-            </div>
-          </div>
-        </div>
-      </section>
+          ) : <p className={styles.empty}>Поки що немає опублікованих проєктів.</p>}
+        </section>
 
-      <section className={styles.sectionAlt}>
-        <div className="container">
-          <div className={styles.sectionHeadingRow}>
-            <div>
-              <h2 className={styles.h2}>Наші реалізовані проєкти</h2>
-              <p className={styles.lead}>Приклади меблів, створених за індивідуальними побажаннями клієнтів.</p>
-            </div>
-            <Link href="/katalog" className={styles.secondaryBtn}>Переглянути весь каталог</Link>
+        <section className={styles.estimate} aria-labelledby="estimate-title">
+          <div className={styles.estimateText}>
+            <h2 id="estimate-title">Розрахуємо вартість вашого проєкту</h2>
+            <p>Розкажіть про приміщення, розміри та побажання. Ми допоможемо підібрати рішення для вашого простору.</p>
+            <Link href="/rozrahunok" className={styles.estimateButton}>Замовити розрахунок <HomeIcon name="arrow" /></Link>
           </div>
-          <div className={styles.projectsGrid}>
-            {projects.slice(0, 3).map((project) => (
-              <ProjectCard key={project.slug} href={`/portfolio/${project.slug}`} label={project.coverLabel} title={project.title} />
-            ))}
+          <div className={styles.estimateImage}>
+            <Image src="/hero.jpg" alt="" fill sizes="(max-width: 600px) 100vw, 40vw" />
           </div>
-        </div>
-      </section>
-
-      <section className={styles.sectionCta}>
-        <div className="container">
-          <h2 className={styles.h2}>Розрахуємо вартість вашого проєкту</h2>
-          <p className={styles.ctaText}>Розкажіть нам про ваші побажання, і ми допоможемо підібрати рішення для вашого простору.</p>
-          <Link href="/rozrahunok" className={styles.primaryBtn}>Замовити розрахунок</Link>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   );
 }
