@@ -15,7 +15,7 @@ export function PlaceholderImage({
   if (src) {
     return (
       <Image src={src} alt={label} width={960} height={height} unoptimized
-        style={{ display: "block", width: "100%", height, objectFit: "cover" }} />
+        style={{ display: "block", width: "100%", height, objectFit: "contain" }} />
     );
   }
 

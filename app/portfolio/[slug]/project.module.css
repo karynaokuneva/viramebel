@@ -15,7 +15,7 @@
 
 .wrap {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 18px;
   align-items: start;
 }
@@ -145,7 +145,7 @@
 /* 📱 мобилка */
 @media (max-width: 860px) {
   .wrap {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .gallery {

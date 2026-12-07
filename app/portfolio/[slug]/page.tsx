@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { LeadForm } from "@/components/LeadForm";
 import { PageHeader } from "@/components/PageHeader";
 import { PlaceholderImage } from "@/components/PlaceholderImage";
+import { ProjectGallery } from "@/components/ProjectGallery";
 import type { Category } from "@/data/categories";
 import { projects as fallbackProjects } from "@/data/projects";
 import { getCatalogCategories } from "@/lib/catalog/getCategories";
@@ -81,18 +82,20 @@ export default async function ProjectPage({ params }: PageProps) {
 
       <div className={`container ${styles.wrap}`}>
         <div className={`card ${styles.media}`}>
-          <PlaceholderImage label={project.coverLabel} height={420} src={project.photoUrls?.[0]} />
-          <div className={styles.gallery}>
-            {project.photoUrls?.length ? project.photoUrls.slice(1).map((src, index) => (
-              <div key={src} className={styles.thumb}>
-                <PlaceholderImage src={src} label={`${project.title ?? project.coverLabel} — фото ${index + 2}`} height={120} />
+          {project.photoUrls?.length ? (
+            <ProjectGallery photos={project.photoUrls} title={project.title ?? project.coverLabel} />
+          ) : (
+            <>
+              <PlaceholderImage label={project.coverLabel} height={420} />
+              <div className={styles.gallery}>
+                {project.galleryLabels.map((label) => (
+                  <div key={label} className={styles.thumb}>
+                    <PlaceholderImage label={label} height={120} />
+                  </div>
+                ))}
               </div>
-            )) : project.galleryLabels.map((label) => (
-              <div key={label} className={styles.thumb}>
-                <PlaceholderImage label={label} height={120} />
-              </div>
-            ))}
-          </div>
+            </>
+          )}
         </div>
 
         <aside className={`card ${styles.info}`}>
