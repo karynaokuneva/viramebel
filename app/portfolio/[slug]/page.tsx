@@ -81,9 +81,13 @@ export default async function ProjectPage({ params }: PageProps) {
 
       <div className={`container ${styles.wrap}`}>
         <div className={`card ${styles.media}`}>
-          <PlaceholderImage label={project.coverLabel} height={420} />
+          <PlaceholderImage label={project.coverLabel} height={420} src={project.photoUrls?.[0]} />
           <div className={styles.gallery}>
-            {project.galleryLabels.map((label) => (
+            {project.photoUrls?.length ? project.photoUrls.slice(1).map((src, index) => (
+              <div key={src} className={styles.thumb}>
+                <PlaceholderImage src={src} label={`${project.title ?? project.coverLabel} — фото ${index + 2}`} height={120} />
+              </div>
+            )) : project.galleryLabels.map((label) => (
               <div key={label} className={styles.thumb}>
                 <PlaceholderImage label={label} height={120} />
               </div>
@@ -121,7 +125,7 @@ export default async function ProjectPage({ params }: PageProps) {
             <div className={styles.relatedGrid}>
               {relatedProjects.map((related) => (
                 <Link key={related.slug} href={`/portfolio/${related.slug}`} className={styles.relatedCard}>
-                  <PlaceholderImage label={related.coverLabel} height={220} />
+                  <PlaceholderImage label={related.coverLabel} height={220} src={related.photoUrls?.[0]} />
                   <span>{related.title ?? related.coverLabel}</span>
                 </Link>
               ))}

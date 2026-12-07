@@ -33,6 +33,25 @@
   width: auto;
 }
 
+.projectMedia {
+  margin-top: 16px;
+}
+
+.projectMedia > :not(summary) {
+  margin-top: 12px;
+}
+
+.projectMedia summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.projectPhotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+}
+
 .eyebrow {
   color: var(--primary);
   font-weight: 800;

@@ -72,6 +72,7 @@ export default async function CatalogPage() {
                 key={project.slug}
                 href={`/portfolio/${project.slug}`}
                 label={project.coverLabel}
+                photoUrl={project.photoUrls?.[0]}
                 title={project.title}
               />
             ))}

@@ -6,6 +6,7 @@ export type Project = {
   subSlug?: string; // "plastyk"
   coverLabel: string; // для заглушки
   galleryLabels: string[]; // заглушки для внутренних фото
+  photoUrls?: string[];
   material?: string; // опционально
   description?: string; // опционально
 };

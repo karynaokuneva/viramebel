@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 
 import styles from "../../app/admin/admin.module.css";
 import { ProjectDraftForm } from "./ProjectDraftForm";
+import { ProjectMedia } from "./ProjectMedia";
 
 export type AdminProject = {
   id: string;
@@ -14,6 +15,7 @@ export type AdminProject = {
   material: string | null;
   description: string | null;
   is_published: boolean;
+  photo_paths: string[];
   created_at: string;
   categories: { title: string; slug: string } | { title: string; slug: string }[] | null;
   subcategories:
@@ -52,7 +54,8 @@ export function ProjectsList() {
         throw new Error(result.error ?? "Не вдалося видалити чернетку.");
       }
       setProjects((current) => current.filter((item) => item.id !== project.id));
-      setNotice("Чернетку видалено.");
+      const result = await response.json() as { warning?: string };
+      setNotice(result.warning ?? "Чернетку видалено.");
     } catch (requestError) {
       setMutationError(requestError instanceof Error ? requestError.message : "Не вдалося видалити чернетку.");
     } finally {
@@ -170,6 +173,13 @@ export function ProjectsList() {
                 {deleting === project.id ? "Видалення…" : "Видалити"}
               </button>
             </div>
+          )}
+          {editing === null && !showForm && deleting !== project.id && (
+            <ProjectMedia project={project} onChange={(media) => {
+              setProjects((current) => current.map((item) =>
+                item.id === project.id ? { ...item, ...media } : item,
+              ));
+            }} />
           )}
         </article>
       ))}

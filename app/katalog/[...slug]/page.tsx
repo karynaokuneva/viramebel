@@ -155,6 +155,7 @@ export default async function CatalogPage({ params }: PageProps) {
                   key={p.slug}
                   href={`/portfolio/${p.slug}`}
                   label={p.coverLabel}
+                  photoUrl={p.photoUrls?.[0]}
                   title={p.title}
                 />
               ))

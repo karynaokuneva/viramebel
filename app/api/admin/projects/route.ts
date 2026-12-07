@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 
 import { getAdminContext } from "@/lib/admin/auth";
+import { PROJECT_PHOTOS_BUCKET } from "@/lib/catalog/projectPhotos";
 
 const projectFields =
-  "id, slug, title, category_id, cover_label, material, description, is_published, created_at, categories(title, slug), subcategories(title, slug)";
+  "id, slug, title, category_id, cover_label, material, description, is_published, photo_paths, created_at, categories(title, slug), subcategories(title, slug)";
 
 export async function GET() {
   const { supabase, user, isAdmin } = await getAdminContext();
@@ -170,8 +171,21 @@ export async function DELETE(request: Request) {
     .delete()
     .eq("id", projectId)
     .eq("is_published", false)
-    .select("id")
+    .select("id, photo_paths")
     .maybeSingle();
+
+  if (data?.photo_paths?.length) {
+    const { error: storageError } = await supabase.storage
+      .from(PROJECT_PHOTOS_BUCKET)
+      .remove(data.photo_paths);
+    if (storageError) {
+      console.error("Deleted draft photo cleanup failed:", storageError);
+      return NextResponse.json({
+        project: data,
+        warning: "Чернетку видалено, але не вдалося очистити її фотографії зі сховища.",
+      });
+    }
+  }
 
   return draftMutationResponse(data, error, "Не вдалося видалити чернетку.");
 }
