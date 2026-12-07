@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getAdminContext } from "@/lib/admin/auth";
+import { AdminShell } from "@/components/admin/AdminShell";
 
 export default async function ProtectedAdminLayout({
   children,
@@ -14,5 +15,5 @@ export default async function ProtectedAdminLayout({
     redirect("/admin/login?error=not-authorized");
   }
 
-  return children;
+  return <AdminShell>{children}</AdminShell>;
 }

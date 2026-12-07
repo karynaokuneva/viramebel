@@ -1,0 +1,129 @@
+.preview {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: #f0eeea;
+  cursor: zoom-in;
+}
+
+.coverImage {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(660px, 72vh);
+  object-fit: contain;
+}
+
+.zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #202020e6;
+  color: #fff;
+  font-size: 24px;
+}
+
+.thumbnails {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(88px, 100%), 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.thumbnailImage {
+  display: block;
+  width: 100%;
+  height: clamp(72px, 14vw, 110px);
+  object-fit: contain;
+}
+
+.dialog {
+  --viewer-gutter: clamp(8px, 2vw, 24px);
+  position: fixed;
+  inset: 0;
+  width: min(calc(100% - 2 * var(--viewer-gutter)), 1120px);
+  height: fit-content;
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--viewer-gutter));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: #171717;
+  color: #fff;
+}
+
+.dialog::backdrop {
+  background: #000c;
+}
+
+.viewer {
+  display: grid;
+  max-height: calc(100dvh - 2 * var(--viewer-gutter));
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding: 8px;
+}
+
+.toolbar,
+.navigation {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toolbar {
+  justify-content: flex-end;
+}
+
+.navigation {
+  justify-content: center;
+}
+
+.stage {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  touch-action: pan-y pinch-zoom;
+}
+
+.fullImage {
+  display: block;
+  width: 100%;
+  height: min(72dvh, calc(100dvh - 144px));
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.control {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+  background: #303030;
+  color: #fff;
+  font: 28px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.preview:focus-visible,
+.control:focus-visible {
+  outline: 3px solid #e88b32;
+  outline-offset: -3px;
+}

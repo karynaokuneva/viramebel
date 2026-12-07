@@ -1,359 +1,361 @@
-.hero {
-  padding: 56px 0 28px;
+.home {
+  --home-ink: #202820;
+  --home-muted: #505951;
+  --home-teal: #18534f;
+  --home-line: #e4dcd0;
+  background: #f8f4ee;
+  color: var(--home-ink);
 }
 
-.heroGrid {
+.body {
+  width: min(100%, 1310px);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 46px) clamp(24px, 4vw, 50px);
+}
+
+.qualities {
   display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 28px;
-  align-items: center;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 23px 0;
+  border-bottom: 1px solid var(--home-line);
 }
 
-.kicker {
-  display: inline-block;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(16, 104, 120, 0.12);
-  color: var(--primary);
-  font-weight: 700;
-  margin: 0 0 14px;
-}
-
-.h1 {
-  font-size: 44px;
-  line-height: 1.08;
-  margin: 0;
-  letter-spacing: -0.4px;
-}
-
-.lead {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 18px;
-  max-width: 56ch;
-}
-
-.actions {
+.qualities li,
+.benefitsGrid li {
   display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 20px;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
 }
 
-.primaryBtn {
-  background: var(--accent);
-  color: white;
-  font-weight: 800;
-  padding: 12px 18px;
-  border-radius: 999px;
-  text-decoration: none;
+.qualities li {
+  padding: 4px clamp(8px, 2vw, 22px);
 }
 
-.primaryBtn:hover {
-  filter: brightness(0.96);
+.qualities li + li {
+  border-left: 1px solid var(--home-line);
 }
 
-.secondaryBtn {
-  border: 1px solid rgba(17, 24, 39, 0.14);
-  color: var(--text);
-  font-weight: 800;
-  padding: 12px 18px;
-  border-radius: 999px;
-  text-decoration: none;
-  background: white;
+.qualities svg,
+.benefitsGrid svg {
+  flex: 0 0 24px;
+  color: var(--home-teal);
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 22px;
+.qualities strong,
+.benefitsGrid h3,
+.stageGrid h3 {
+  display: block;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 780;
 }
 
-.statTitle {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-}
-
-.statValue {
-  font-size: 18px;
-  font-weight: 900;
+.qualities p,
+.benefitsGrid p,
+.stageGrid p {
   margin-top: 4px;
-}
-
-.heroMock {
-  border-radius: 24px;
-  overflow: hidden;
-  border: 1px solid rgba(17, 24, 39, 0.08);
-  background: linear-gradient(
-    180deg,
-    rgba(16, 104, 120, 0.12),
-    rgba(248, 160, 40, 0.08)
-  );
-  box-shadow: 0 14px 32px rgba(17, 24, 39, 0.08);
-}
-
-.mockTop {
-  background: rgba(16, 104, 120, 0.15);
-  color: var(--primary);
-  font-weight: 800;
-  padding: 14px 16px;
-}
-
-.mockBody {
-  padding: 16px;
-}
-
-.mockLine {
-  height: 12px;
-  border-radius: 999px;
-  background: rgba(17, 24, 39, 0.08);
-  margin-bottom: 12px;
-}
-
-.mockLineShort {
-  height: 12px;
-  width: 65%;
-  border-radius: 999px;
-  background: rgba(17, 24, 39, 0.08);
-  margin-bottom: 16px;
-}
-
-.mockCardRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.mockCard {
-  height: 110px;
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.75);
-  border: 1px solid rgba(17, 24, 39, 0.08);
+  color: var(--home-muted);
+  font-size: 13px;
+  line-height: 1.48;
 }
 
 .section {
-  padding: 56px 0;
+  margin-top: clamp(26px, 4vw, 51px);
+  scroll-margin-top: 100px;
 }
 
-.sectionAlt {
-  padding: 56px 0;
-  background: #fafafa;
+.sectionHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-bottom: 13px;
 }
 
-.sectionCta {
-  padding: 64px 0;
-  background: #1f2937;
-  color: #fff;
+.section h2,
+.estimate h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(24px, 3vw, 37px);
+  line-height: 1.13;
+  font-weight: 700;
+  letter-spacing: -.025em;
 }
 
-.h2 {
-  font-size: 28px;
-  line-height: 1.2;
-  margin: 0 0 16px;
+.sectionHeading p {
+  margin-top: 4px;
+  color: var(--home-muted);
+  font-size: 14px;
 }
 
-.lead {
-  font-size: 18px;
-  line-height: 1.6;
-  margin-bottom: 16px;
+.sectionLink,
+.estimateButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  width: fit-content;
+  padding: 6px 12px;
+  border: 1px solid var(--home-line);
+  border-radius: 999px;
+  color: #28443a;
+  font-size: 13px;
+  font-weight: 760;
 }
 
-.textBlock {
-  max-width: 100%;
+.sectionLink:hover {
+  background: #eee8dd;
 }
 
-.textBlock p {
-  max-width: 100%;
-  line-height: 1.7;
-  color: #4b5563;
+.sectionLink svg,
+.estimateButton svg,
+.tileArrow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.categoryGrid,
+.projectsGrid,
+.benefitsGrid,
+.stageGrid {
+  display: grid;
+  gap: 12px;
 }
 
 .categoryGrid {
-  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 186px), 1fr));
+}
+
+.projectsGrid,
+.benefitsGrid,
+.stageGrid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 20px;
+}
+
+.categoryCard,
+.projectCard {
+  position: relative;
+  display: grid;
+  align-items: end;
+  isolation: isolate;
+  min-width: 0;
+  border-radius: 13px;
+  overflow: hidden;
+  background: linear-gradient(155deg, #7a8c72, #2c5146);
+  color: #fff;
 }
 
 .categoryCard {
-  display: block;
-  padding: 18px 18px;
-  border-radius: 16px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  text-decoration: none;
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    border-color 0.15s ease;
+  min-height: clamp(156px, 18vw, 224px);
 }
 
-.categoryCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
-  border-color: #d1d5db;
+.projectCard {
+  min-height: clamp(150px, 17vw, 215px);
 }
 
-.cardTitle {
-  display: block;
-  font-weight: 700;
-  font-size: 16px;
+.categoryCard:nth-child(3n + 2),
+.projectCard:nth-child(3n + 2) {
+  background: linear-gradient(155deg, #917a61, #435742);
+}
+
+.categoryCard:nth-child(3n + 3),
+.projectCard:nth-child(3n + 3) {
+  background: linear-gradient(155deg, #6d8987, #284f50);
+}
+
+.categoryCard img,
+.projectCard img {
+  z-index: -1;
+  object-fit: contain;
+}
+
+.tileCaption {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  padding: 23px 10px 10px;
+  background: linear-gradient(transparent, #172c25ee 78%);
+}
+
+.tileCaption > svg {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.tileText {
+  min-width: 0;
+}
+
+.tileCaption h3 {
+  font-size: 15px;
   line-height: 1.2;
-  color: #111827;
-  margin-bottom: 8px;
+  font-weight: 760;
+  overflow-wrap: anywhere;
 }
 
-.cardText {
-  display: block;
+.tileCaption p {
+  margin-top: 3px;
+  color: #edf2e8;
+  font-size: 12px;
+  line-height: 1.28;
+}
+
+.tileArrow {
+  display: grid;
+  flex: 0 0 25px;
+  place-items: center;
+  height: 25px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: #f1eee4;
+  color: #27504a;
+}
+
+.categoryCard:hover .tileArrow,
+.projectCard:hover .tileArrow {
+  background: #fff;
+}
+
+.benefitsGrid,
+.stageGrid {
+  margin-top: 13px;
+}
+
+.benefitsGrid li,
+.stageGrid li {
+  padding: 14px;
+  border: 1px solid #e8dfd3;
+  border-radius: 12px;
+  background: #fffaf4;
+}
+
+.benefitsGrid svg {
+  color: #875421;
+}
+
+.stageGrid {
+  counter-reset: stage;
+  list-style: none;
+}
+
+.stageGrid li {
+  counter-increment: stage;
+  background: #f1e8db;
+}
+
+.stageGrid li::before {
+  display: inline-block;
+  content: counter(stage, decimal-leading-zero);
+  margin-bottom: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #bc5000;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.estimate {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr);
+  margin-top: 24px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #194f4c;
+  color: #fff;
+}
+
+.estimateText {
+  padding: clamp(17px, 3vw, 34px);
+}
+
+.estimateText p {
+  max-width: 52ch;
+  margin: 7px 0 13px;
+  color: #e5eeea;
   font-size: 14px;
   line-height: 1.5;
-  color: #4b5563;
-}
-.benefitsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 20px;
 }
 
-.benefitCard {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
-  padding: 18px;
+.estimateButton {
+  border: 0;
+  background: #bc5000;
+  color: white;
 }
 
-.benefitIcon {
-  font-size: 22px;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  background: #f3f4f6;
-  margin-bottom: 12px;
+.estimateButton:hover {
+  background: #a74700;
 }
 
-.h3 {
-  margin: 0 0 8px;
-  font-size: 16px;
-  line-height: 1.25;
-  color: #111827;
+.estimateImage {
+  position: relative;
 }
 
-.p {
-  margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
-  color: #4b5563;
+.estimateImage img {
+  object-fit: cover;
+  object-position: center 70%;
 }
 
-.stageGrid,
-.projectsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 20px;
+.empty {
+  color: var(--home-muted);
 }
 
-.stageCard {
-  padding: 20px;
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 16px;
-}
-
-.stageNumber {
-  display: inline-block;
-  margin-bottom: 18px;
-  color: var(--accent);
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-}
-
-.splitBlock {
-  display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 28px;
-  align-items: start;
-}
-
-.materialList {
-  display: grid;
-  gap: 10px;
-  margin: 20px 0 0;
-  padding-left: 20px;
-  color: #4b5563;
-  line-height: 1.6;
-}
-
-.infoCard {
-  display: grid;
-  gap: 12px;
-  padding: 22px;
-}
-
-.infoCard strong {
-  font-size: 20px;
-}
-
-.sectionHeadingRow {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 20px;
-}
-
-.ctaText {
-  max-width: 58ch;
-  margin: 0 0 20px;
-  color: rgba(255, 255, 255, 0.78);
-  line-height: 1.6;
-}
-
-@media (max-width: 560px) {
-  .categoryGrid {
-    grid-template-columns: 1fr;
-  }
-  .benefitsGrid {
-    grid-template-columns: 1fr;
-  }
-  .stageGrid,
-  .projectsGrid {
-    grid-template-columns: 1fr;
-  }
-  .splitBlock {
-    grid-template-columns: 1fr;
-  }
-  .sectionHeadingRow {
-    align-items: start;
-    flex-direction: column;
-  }
+.home a:focus-visible {
+  outline: 2px solid #ce752f;
+  outline-offset: -3px;
 }
 
 @media (max-width: 900px) {
-  .heroGrid {
-    grid-template-columns: 1fr;
-  }
-  .h1 {
-    font-size: 36px;
-  }
-  .stats {
-    grid-template-columns: 1fr;
-  }
-  .categoryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .benefitsGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .stageGrid,
-  .projectsGrid {
+}
+
+@media (max-width: 630px) {
+  .qualities,
+  .categoryGrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .qualities {
+    gap: 10px 4px;
+    padding-block: 14px;
+  }
+
+  .qualities li,
+  .qualities li + li {
+    padding: 4px 2px;
+    border: 0;
+  }
+
+  .qualities strong {
+    font-size: 13px;
+  }
+
+  .qualities p {
+    font-size: 12px;
+  }
+
+  .tileCaption > svg {
+    display: none;
+  }
+
+  .stageGrid,
+  .projectsGrid,
+  .estimate {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .estimateImage {
+    aspect-ratio: 3 / 1;
+  }
+}
+
+@media (max-width: 420px) {
+  .benefitsGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

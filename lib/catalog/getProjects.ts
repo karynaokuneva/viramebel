@@ -1,5 +1,6 @@
 import { projects as fallbackProjects, type Project } from "@/data/projects";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { projectPhotoUrl } from "./projectPhotos";
 
 type SupabaseProject = {
   id: string;
@@ -9,6 +10,7 @@ type SupabaseProject = {
   subcategory_id: string | null;
   cover_label: string;
   gallery_labels: string[];
+  photo_paths: string[];
   material: string | null;
   description: string | null;
   categories: { slug: string } | { slug: string }[] | null;
@@ -27,7 +29,7 @@ export async function getCatalogProjects(): Promise<Project[]> {
     const { data, error } = await supabase
       .from("projects")
       .select(
-        "id, slug, title, category_id, subcategory_id, cover_label, gallery_labels, material, description, categories(slug), subcategories(slug)",
+        "id, slug, title, category_id, subcategory_id, cover_label, gallery_labels, photo_paths, material, description, categories(slug), subcategories(slug)",
       )
       .eq("is_published", true)
       .order("created_at", { ascending: false });
@@ -45,6 +47,7 @@ export async function getCatalogProjects(): Promise<Project[]> {
       subSlug: getRelationSlug(project.subcategories),
       coverLabel: project.cover_label,
       galleryLabels: project.gallery_labels ?? [],
+      photoUrls: project.photo_paths?.map(projectPhotoUrl),
       material: project.material ?? undefined,
       description: project.description ?? undefined,
     }));
