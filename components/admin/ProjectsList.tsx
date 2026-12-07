@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 
 import styles from "../../app/admin/admin.module.css";
+import { ProjectDraftForm } from "./ProjectDraftForm";
 
-type Project = {
+export type AdminProject = {
   id: string;
   slug: string;
   title: string;
@@ -21,21 +22,23 @@ type Project = {
 };
 
 function getRelationTitle(
-  relation: Project["categories"] | Project["subcategories"],
+  relation: AdminProject["categories"] | AdminProject["subcategories"],
 ) {
   return Array.isArray(relation) ? relation[0]?.title : relation?.title;
 }
 
 export function ProjectsList() {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<AdminProject[]>([]);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     fetch("/api/admin/projects")
       .then(async (response) => {
         const result = (await response.json()) as {
-          projects?: Project[];
+          projects?: AdminProject[];
           error?: string;
         };
 
@@ -63,12 +66,31 @@ export function ProjectsList() {
     return <p className={styles.error}>{error}</p>;
   }
 
-  if (projects.length === 0) {
-    return <p className={styles.muted}>Поки що немає доданих проєктів.</p>;
-  }
-
   return (
     <div className={styles.projectsList}>
+      {showForm ? (
+        <ProjectDraftForm
+          onCancel={() => setShowForm(false)}
+          onCreated={(project) => {
+            setProjects((current) => [project, ...current.filter((item) => item.id !== project.id)]);
+            setShowForm(false);
+            setNotice("Чернетку збережено.");
+          }}
+        />
+      ) : (
+        <div>
+          <button className={styles.button} type="button" onClick={() => {
+            setNotice("");
+            setShowForm(true);
+          }}>
+            Додати проєкт
+          </button>
+        </div>
+      )}
+      <div role="status">{notice}</div>
+      {projects.length === 0 && (
+        <p className={styles.muted}>Поки що немає доданих проєктів.</p>
+      )}
       {projects.map((project) => (
         <article className={styles.projectItem} key={project.id}>
           <div className={styles.projectHeader}>

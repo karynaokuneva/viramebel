@@ -9,7 +9,7 @@ export default function AdminProjectsPage() {
         <div className={styles.eyebrow}>ViraMebel</div>
         <h1 className={styles.title}>Проєкти</h1>
         <p className={styles.description}>
-          Тут зібрані меблеві проєкти, які відображаються в каталозі сайту.
+          Опубліковані проєкти та чернетки.
         </p>
         <ProjectsList />
       </div>

@@ -23,6 +23,16 @@
   width: min(100%, 980px);
 }
 
+.projectActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.projectActions button {
+  width: auto;
+}
+
 .eyebrow {
   color: var(--primary);
   font-weight: 800;
