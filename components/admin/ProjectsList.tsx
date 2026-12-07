@@ -9,6 +9,7 @@ export type AdminProject = {
   id: string;
   slug: string;
   title: string;
+  category_id: string;
   cover_label: string;
   material: string | null;
   description: string | null;
@@ -33,6 +34,31 @@ export function ProjectsList() {
   const [isLoading, setIsLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [notice, setNotice] = useState("");
+  const [editing, setEditing] = useState<AdminProject | null>(null);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const [mutationError, setMutationError] = useState("");
+
+  async function deleteDraft(project: AdminProject) {
+    if (deleting !== null || !window.confirm(`Видалити чернетку «${project.title}»?`)) return;
+    setDeleting(project.id);
+    setNotice("");
+    setMutationError("");
+    try {
+      const response = await fetch(`/api/admin/projects?id=${encodeURIComponent(project.id)}`, {
+        method: "DELETE",
+      });
+      if (!response.ok) {
+        const result = await response.json() as { error?: string };
+        throw new Error(result.error ?? "Не вдалося видалити чернетку.");
+      }
+      setProjects((current) => current.filter((item) => item.id !== project.id));
+      setNotice("Чернетку видалено.");
+    } catch (requestError) {
+      setMutationError(requestError instanceof Error ? requestError.message : "Не вдалося видалити чернетку.");
+    } finally {
+      setDeleting(null);
+    }
+  }
 
   useEffect(() => {
     fetch("/api/admin/projects")
@@ -79,7 +105,7 @@ export function ProjectsList() {
         />
       ) : (
         <div>
-          <button className={styles.button} type="button" onClick={() => {
+          <button className={styles.button} type="button" disabled={editing !== null} onClick={() => {
             setNotice("");
             setShowForm(true);
           }}>
@@ -88,6 +114,7 @@ export function ProjectsList() {
         </div>
       )}
       <div role="status">{notice}</div>
+      {mutationError && <p className={styles.error} role="alert">{mutationError}</p>}
       {projects.length === 0 && (
         <p className={styles.muted}>Поки що немає доданих проєктів.</p>
       )}
@@ -116,6 +143,34 @@ export function ProjectsList() {
           {project.description ? (
             <p className={styles.projectDescription}>{project.description}</p>
           ) : null}
+          {editing?.id === project.id ? (
+            <ProjectDraftForm
+              project={project}
+              onCancel={() => setEditing(null)}
+              onCreated={(updated) => {
+                setProjects((current) => current.map((item) => item.id === updated.id ? updated : item));
+                setEditing(null);
+                setNotice("Зміни збережено.");
+              }}
+            />
+          ) : !project.is_published && (
+            <div className={styles.projectActions}>
+              <button className={styles.input} type="button"
+                disabled={deleting !== null || editing !== null || showForm}
+                onClick={() => {
+                  setNotice("");
+                  setMutationError("");
+                  setEditing(project);
+                }}>
+                Редагувати
+              </button>
+              <button className={styles.input} type="button"
+                disabled={deleting !== null || editing !== null || showForm}
+                onClick={() => void deleteDraft(project)}>
+                {deleting === project.id ? "Видалення…" : "Видалити"}
+              </button>
+            </div>
+          )}
         </article>
       ))}
     </div>

@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getAdminContext } from "@/lib/admin/auth";
 
 const projectFields =
-  "id, slug, title, cover_label, material, description, is_published, created_at, categories(title, slug), subcategories(title, slug)";
+  "id, slug, title, category_id, cover_label, material, description, is_published, created_at, categories(title, slug), subcategories(title, slug)";
 
 export async function GET() {
   const { supabase, user, isAdmin } = await getAdminContext();
@@ -33,6 +33,14 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  return saveDraft(request, false);
+}
+
+export async function PATCH(request: Request) {
+  return saveDraft(request, true);
+}
+
+async function saveDraft(request: Request, isEditing: boolean) {
   const { supabase, user, isAdmin } = await getAdminContext();
 
   if (!user || !isAdmin) {
@@ -47,10 +55,13 @@ export async function POST(request: Request) {
   const description = typeof body?.description === "string" ? body.description.trim() : "";
   const categoryId = typeof body?.categoryId === "string" ? body.categoryId : "";
   const draftId = typeof body?.draftId === "string" ? body.draftId : "";
+  const projectId = typeof body?.projectId === "string" ? body.projectId : "";
 
   if (!title || title.length > 150 || description.length > 5000 ||
       !/^[\w-]{1,100}$/.test(categoryId) ||
-      !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(draftId)) {
+      (isEditing
+        ? !/^[\w-]{1,100}$/.test(projectId)
+        : !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(draftId))) {
     return NextResponse.json({ error: "Перевірте назву, категорію та опис." }, { status: 400 });
   }
 
@@ -67,6 +78,36 @@ export async function POST(request: Request) {
       { error: categoryError ? "Не вдалося перевірити категорію." : "Оберіть доступну категорію." },
       { status: categoryError ? 500 : 400 },
     );
+  }
+
+  if (isEditing) {
+    const { data: current, error: lookupError } = await supabase
+      .from("projects")
+      .select("category_id")
+      .eq("id", projectId)
+      .eq("is_published", false)
+      .maybeSingle();
+
+    if (lookupError || !current) {
+      return draftMutationResponse(current, lookupError, "Не вдалося завантажити чернетку.");
+    }
+
+    const categoryChanged = current.category_id !== category.id;
+    const { data: project, error } = await supabase
+      .from("projects")
+      .update({
+        title,
+        description: description || null,
+        category_id: category.id,
+        ...(categoryChanged ? { subcategory_id: null } : {}),
+      })
+      .eq("id", projectId)
+      .eq("category_id", current.category_id)
+      .eq("is_published", false)
+      .select(projectFields)
+      .maybeSingle();
+
+    return draftMutationResponse(project, error, "Не вдалося оновити чернетку.");
   }
 
   const slug = `project-${draftId}`;
@@ -107,4 +148,44 @@ export async function POST(request: Request) {
   }
 
   return NextResponse.json({ project: existing });
+}
+
+export async function DELETE(request: Request) {
+  const { supabase, user, isAdmin } = await getAdminContext();
+
+  if (!user || !isAdmin) {
+    return NextResponse.json(
+      { error: user ? "Доступ заборонено." : "Потрібна авторизація." },
+      { status: user ? 403 : 401 },
+    );
+  }
+
+  const projectId = new URL(request.url).searchParams.get("id") ?? "";
+  if (!/^[\w-]{1,100}$/.test(projectId)) {
+    return NextResponse.json({ error: "Некоректний ідентифікатор проєкту." }, { status: 400 });
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .delete()
+    .eq("id", projectId)
+    .eq("is_published", false)
+    .select("id")
+    .maybeSingle();
+
+  return draftMutationResponse(data, error, "Не вдалося видалити чернетку.");
+}
+
+function draftMutationResponse(project: unknown, error: unknown, failureMessage: string) {
+  if (error) {
+    console.error(failureMessage, error);
+    return NextResponse.json({ error: failureMessage }, { status: 500 });
+  }
+  if (!project) {
+    return NextResponse.json(
+      { error: "Чернетка більше недоступна. Оновіть список проєктів." },
+      { status: 404 },
+    );
+  }
+  return NextResponse.json({ project });
 }

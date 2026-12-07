@@ -10,9 +10,11 @@ type Category = { id: string; title: string };
 export function ProjectDraftForm({
   onCreated,
   onCancel,
+  project,
 }: {
   onCreated: (project: AdminProject) => void;
   onCancel: () => void;
+  project?: AdminProject;
 }) {
   const [categories, setCategories] = useState<Category[] | null>(null);
   const [categoryError, setCategoryError] = useState("");
@@ -49,12 +51,13 @@ export function ProjectDraftForm({
     setIsSaving(true);
 
     try {
-      draftId.current ??= crypto.randomUUID();
+      if (!project) draftId.current ??= crypto.randomUUID();
       const response = await fetch("/api/admin/projects", {
-        method: "POST",
+        method: project ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           draftId: draftId.current,
+          projectId: project ? String(project.id) : undefined,
           title: fields.get("title"),
           categoryId: fields.get("categoryId"),
           description: fields.get("description"),
@@ -76,11 +79,13 @@ export function ProjectDraftForm({
     <form className={styles.form} onSubmit={submit}>
       <label className={styles.label}>
         Назва
-        <input className={styles.input} name="title" required maxLength={150} disabled={isSaving} />
+        <input className={styles.input} name="title" defaultValue={project?.title}
+          required maxLength={150} disabled={isSaving} />
       </label>
       <label className={styles.label}>
         Категорія
-        <select className={styles.input} name="categoryId" defaultValue="" required
+        <select key={categories ? "loaded" : "loading"} className={styles.input}
+          name="categoryId" defaultValue={project?.category_id ?? ""} required
           disabled={isSaving || !categories?.length}>
           <option value="">Оберіть категорію</option>
           {categories?.map((category) => (
@@ -92,7 +97,8 @@ export function ProjectDraftForm({
       {categories?.length === 0 && <p className={styles.muted}>Немає доступних категорій.</p>}
       <label className={styles.label}>
         Опис
-        <textarea className={styles.input} name="description" rows={4} maxLength={5000} disabled={isSaving} />
+        <textarea className={styles.input} name="description" defaultValue={project?.description ?? ""}
+          rows={4} maxLength={5000} disabled={isSaving} />
       </label>
       {error && <p className={styles.error} role="alert">{error}</p>}
       <div className={styles.projectActions}>
